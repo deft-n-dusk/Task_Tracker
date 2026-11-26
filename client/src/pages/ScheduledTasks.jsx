@@ -1,0 +1,230 @@
+import { useState } from "react";
+import { Box, Button, Dialog, Divider, IconButton, Typography } from "@mui/material";
+import { Add, Close } from "@mui/icons-material";
+import { toast } from "react-toastify";
+
+import Navbar from "../components/Navbar";
+import TaskForm from "../components/TaskForm";
+import TaskList from "../components/TaskList";
+import ConfirmDialog from "../components/ConfirmDialog";
+import { ErrorState, LoadingState } from "../components/States";
+import { useTasks } from "../hooks/useTasks";
+
+const ScheduledTasks = () => {
+    const {
+        tasks,
+        loading,
+        error,
+        fetchTasks,
+        addTask,
+        editTask,
+        removeTask
+    } = useTasks({ scheduled: true });
+
+    const [formOpen, setFormOpen] = useState(false);
+    const [editingTask, setEditingTask] = useState(null);
+    const [deletingTask, setDeletingTask] = useState(null);
+    const [submitting, setSubmitting] = useState(false);
+
+    const handleCreate = async (formData) => {
+        try {
+            setSubmitting(true);
+            await addTask(formData);
+            setFormOpen(false);
+            toast.success("Scheduled task saved");
+        } catch (err) {
+            toast.error(err.response?.data?.message || "Failed to schedule task");
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    const handleUpdate = async (formData) => {
+        try {
+            setSubmitting(true);
+            await editTask(editingTask._id, formData);
+            setEditingTask(null);
+            toast.success("Scheduled task updated");
+        } catch (err) {
+            toast.error(err.response?.data?.message || "Failed to update task");
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    const handleDelete = async () => {
+        try {
+            setSubmitting(true);
+            await removeTask(deletingTask._id);
+            setDeletingTask(null);
+            toast.success("Scheduled task deleted");
+        } catch (err) {
+            toast.error(err.response?.data?.message || "Failed to delete task");
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    return (
+        <Box sx={{ minHeight: "100vh", bgcolor: "#F8FAFC", display: "flex", flexDirection: "column" }}>
+            <Navbar />
+
+            <Box
+                component="main"
+                sx={{
+                    flex: 1,
+                    width: "100%",
+                    maxWidth: 960,
+                    mx: "auto",
+                    px: { xs: 2.5, sm: 4 },
+                    pt: { xs: 3.5, sm: 5 },
+                    pb: 6
+                }}
+            >
+                <Box
+                    sx={{
+                        display: "flex",
+                        flexDirection: { xs: "column", sm: "row" },
+                        justifyContent: "space-between",
+                        alignItems: { xs: "flex-start", sm: "center" },
+                        gap: 2,
+                        mb: 3.5
+                    }}
+                >
+                    <Box>
+                        <Typography
+                            component="h1"
+                            sx={{ fontSize: { xs: "1.6rem", sm: "1.9rem" }, fontWeight: 700, letterSpacing: "-0.02em", color: "#0F172A" }}
+                        >
+                            Scheduled Tasks
+                        </Typography>
+                        <Typography sx={{ mt: 0.5, fontSize: "0.86rem", color: "#64748B" }}>
+                            Tasks queued here automatically move to My Tasks once their scheduled time arrives.
+                        </Typography>
+                    </Box>
+
+                    <Button
+                        variant="contained"
+                        startIcon={<Add sx={{ fontSize: 18 }} />}
+                        onClick={() => setFormOpen(true)}
+                        sx={{
+                            height: 40,
+                            px: 2.25,
+                            borderRadius: "8px",
+                            bgcolor: "#1C5296",
+                            fontSize: "0.85rem",
+                            "&:hover": { bgcolor: "#153E73" }
+                        }}
+                    >
+                        Schedule task
+                    </Button>
+                </Box>
+
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
+                    <Typography sx={{ fontSize: "1.05rem", fontWeight: 600, color: "#0F172A" }}>
+                        Upcoming
+                    </Typography>
+                    <Box
+                        sx={{
+                            px: 1.1,
+                            py: 0.15,
+                            borderRadius: "999px",
+                            bgcolor: "#E0F2FE",
+                            color: "#1C5296",
+                            fontSize: "0.75rem",
+                            fontWeight: 700
+                        }}
+                    >
+                        {tasks.length}
+                    </Box>
+                </Box>
+
+                <Divider sx={{ borderColor: "#E2E8F0", mb: 2.5 }} />
+
+                {loading ? (
+                    <LoadingState />
+                ) : error ? (
+                    <ErrorState message={error} onRetry={fetchTasks} />
+                ) : (
+                    <TaskList
+                        tasks={tasks}
+                        onEdit={setEditingTask}
+                        onDelete={setDeletingTask}
+                        onCreateClick={() => setFormOpen(true)}
+                        isScheduledView
+                        emptyTitle="No scheduled tasks"
+                        emptyMessage="Tasks scheduled for a future time will appear here until they are ready."
+                        emptyActionLabel="Schedule your first task"
+                    />
+                )}
+            </Box>
+
+            <Dialog
+                open={formOpen || Boolean(editingTask)}
+                onClose={() => {
+                    if (!submitting) {
+                        setFormOpen(false);
+                        setEditingTask(null);
+                    }
+                }}
+                fullWidth
+                maxWidth="sm"
+                slotProps={{
+                    paper: {
+                        sx: {
+                            borderRadius: "16px",
+                            p: { xs: 3, sm: 3.5 },
+                            maxWidth: 480,
+                            overflowX: "hidden",
+                            bgcolor: "#FFFFFF",
+                            border: "1px solid #E2E8F0"
+                        }
+                    },
+                    backdrop: {
+                        sx: { backgroundColor: "rgba(15, 23, 42, 0.45)" }
+                    }
+                }}
+            >
+                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2.5 }}>
+                    <Typography sx={{ fontSize: "1.25rem", fontWeight: 700, color: "#0F172A" }}>
+                        {editingTask ? "Edit scheduled task" : "Schedule a task"}
+                    </Typography>
+
+                    <IconButton
+                        size="small"
+                        disabled={submitting}
+                        onClick={() => {
+                            setFormOpen(false);
+                            setEditingTask(null);
+                        }}
+                        sx={{ color: "#64748B", "&:hover": { bgcolor: "#F1F5F9", color: "#0F172A" } }}
+                    >
+                        <Close sx={{ fontSize: 19 }} />
+                    </IconButton>
+                </Box>
+
+                <TaskForm
+                    key={editingTask?._id || "new-scheduled-task"}
+                    initialData={editingTask}
+                    onSubmit={editingTask ? handleUpdate : handleCreate}
+                    onCancel={() => {
+                        setFormOpen(false);
+                        setEditingTask(null);
+                    }}
+                    submitting={submitting}
+                />
+            </Dialog>
+
+            <ConfirmDialog
+                open={Boolean(deletingTask)}
+                title="Delete scheduled task"
+                message={`Are you sure you want to delete "${deletingTask?.title}"? This action cannot be undone.`}
+                onConfirm={handleDelete}
+                onCancel={() => setDeletingTask(null)}
+                loading={submitting}
+            />
+        </Box>
+    );
+};
+
+export default ScheduledTasks;
