@@ -79,4 +79,4 @@ export const getPaginatedTasks = async ({ userId, query }) => {
         },
         stats: { total, inProgress, done }
     };
-};t
+};
