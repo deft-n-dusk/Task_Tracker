@@ -50,7 +50,7 @@ describe("Task API", () => {
         const createResponse = await agent
             .post("/api/tasks")
             .send({
-                title: "Test Task",
+                title: "Complete API integration test",
                 description: "Testing status update",
                 status: "To Do",
                 priority: "Medium"

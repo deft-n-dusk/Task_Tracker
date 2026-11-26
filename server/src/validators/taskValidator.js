@@ -18,6 +18,7 @@ export const createTaskSchema = z.object({
     title: z.string({ error: "Task title is required" })
         .trim()
         .min(1, "Task title is required")
+        .min(10, "Task title must be at least 10 characters")
         .max(100, "Title cannot exceed 100 characters"),
     description: z.string().trim().max(500).optional().default(""),
     status: z.enum(["To Do", "In Progress", "Done"]).optional(),
@@ -36,6 +37,7 @@ export const updateTaskSchema = z.object({
     title: z.string({ error: "Task title is required" })
         .trim()
         .min(1, "Task title is required")
+        .min(10, "Task title must be at least 10 characters")
         .max(100, "Title cannot exceed 100 characters")
         .optional(),
     description: z.string().trim().max(500).optional(),

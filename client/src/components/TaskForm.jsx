@@ -54,6 +54,9 @@ const TaskForm = ({ initialData, onSubmit, onCancel, submitting = false, isSched
         }
     }, [initialData]);
 
+    const trimmedTitleLength = formData.title.trim().length;
+    const isTitleTooShort = trimmedTitleLength > 0 && trimmedTitleLength < 10;
+
     const todayStr = new Date().toLocaleDateString("en-CA");
     const minDueDate = isScheduledMode && formData.scheduledFor ? getNextDayStr(formData.scheduledFor.slice(0, 10)) : todayStr;
     const isDueNotAfterSchedule = Boolean(
@@ -66,7 +69,7 @@ const TaskForm = ({ initialData, onSubmit, onCancel, submitting = false, isSched
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        if (isDueNotAfterSchedule) return;
+        if (trimmedTitleLength < 10 || isDueNotAfterSchedule) return;
         onSubmit({
             ...formData,
             dueDate: formData.dueDate ? new Date(`${formData.dueDate}T00:00:00`).toISOString() : null,
@@ -85,11 +88,13 @@ const TaskForm = ({ initialData, onSubmit, onCancel, submitting = false, isSched
                     fullWidth
                     autoFocus
                     name="title"
-                    placeholder="What needs to get done?"
+                    placeholder="What needs to get done? (min 10 characters)"
                     value={formData.title}
                     onChange={handleChange}
                     required
-                    slotProps={{ htmlInput: { maxLength: 100 } }}
+                    error={isTitleTooShort}
+                    helperText={isTitleTooShort ? "Task title must be at least 10 characters" : ""}
+                    slotProps={{ htmlInput: { minLength: 10, maxLength: 100 } }}
                     sx={fieldSx}
                 />
                 <Typography sx={{ textAlign: "right", fontSize: "0.72rem", color: "#64748B", mt: 0.5 }}>
@@ -206,7 +211,7 @@ const TaskForm = ({ initialData, onSubmit, onCancel, submitting = false, isSched
                     type="submit"
                     variant="contained"
                     startIcon={!initialData ? <Add sx={{ fontSize: 18 }} /> : null}
-                    disabled={submitting || !formData.title.trim() || (isScheduledMode && !formData.scheduledFor) || isDueNotAfterSchedule}
+                    disabled={submitting || trimmedTitleLength < 10 || (isScheduledMode && !formData.scheduledFor) || isDueNotAfterSchedule}
                     sx={{
                         height: 40,
                         px: 2.5,
