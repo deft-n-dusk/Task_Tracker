@@ -7,6 +7,10 @@ A full-stack MERN task management application with authentication, rate limiting
 - **Frontend (Vercel):** https://task-tracker-beta-eight-98.vercel.app
 - **Backend API (Render):** https://task-tracker-api-98ie.onrender.com
 
+### Demo Account (Live App)
+- **Email:** `tester@test.com`
+- **Password:** `123456`
+
 > **Note:** The backend runs on Render's free tier and spins down after 15 minutes of inactivity. The first request after an idle period may take 30–50 seconds to wake up.
 
 ---
@@ -168,3 +172,4 @@ npm test
 2. **Short-Lived Access & Refresh Token Rotation:** Upgrade from a single 7-day JWT cookie to a 15-minute access token paired with a rotating refresh token and server-side revocation list.
 3. **Recurring Tasks & Subtasks:** Add support for daily/weekly repeating tasks and progress checklists inside individual tasks.
 4. **End-to-End Browser Testing & CI/CD:** Add Playwright E2E tests alongside the Jest API suite and run all tests automatically via GitHub Actions on every push.
+5. **User Profile & Password Management:** Add a dedicated user profile page, enforce stronger password complexity rules (uppercase, numbers, special characters), and support secure password updates and password-reset flows.
