@@ -1,6 +1,6 @@
 # Task Tracker
 
-A full-stack MERN task management application with authentication, task scheduling, server-side pagination, debounced search, and multi-criteria sorting.
+A full-stack MERN task management application with authentication, rate limiting, task scheduling, server-side pagination, debounced search, and multi-criteria sorting.
 
 ## Live Links
 
@@ -83,7 +83,7 @@ Task_Tracker/
 
 ### 1. Clone the Repository
 ```bash
-git clone [https://github.com/deft-n-dusk/Task_Tracker.git](https://github.com/deft-n-dusk/Task_Tracker.git)
+git clone https://github.com/deft-n-dusk/Task_Tracker.git
 cd Task_Tracker
 ```
 
