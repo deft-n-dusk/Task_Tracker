@@ -9,8 +9,12 @@ import errorHandler from "./middlewares/errorHandler.js";
 
 const app = express();
 
+app.set("trust proxy", 1);
+
+const allowedOrigin = (process.env.CLIENT_URL || "http://localhost:5173").replace(/\/$/, "");
+
 app.use(cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin: allowedOrigin,
     credentials: true
 }));
 
