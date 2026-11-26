@@ -7,7 +7,8 @@ const TaskFilters = ({
     searchQuery,
     onSearchChange,
     sortBy,
-    onSortChange
+    onSortChange,
+    hideStatusFilter = false
 }) => {
     return (
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, flexWrap: "wrap", width: { xs: "100%", sm: "auto" } }}>
@@ -39,29 +40,31 @@ const TaskFilters = ({
                 }}
             />
 
-            <Select
-                size="small"
-                value={statusFilter || ""}
-                displayEmpty
-                onChange={(e) => onFilterChange(e.target.value)}
-                IconComponent={KeyboardArrowDown}
-                renderValue={(selected) => (selected ? selected : "All tasks")}
-                sx={{
-                    height: 38,
-                    minWidth: 135,
-                    bgcolor: "#FFFFFF",
-                    borderRadius: "8px",
-                    fontSize: "0.85rem",
-                    fontWeight: 500,
-                    "& .MuiOutlinedInput-notchedOutline": { borderColor: "#CBD5E1" },
-                    "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "#1E95C1", borderWidth: "1.5px" }
-                }}
-            >
-                <MenuItem value="">All tasks</MenuItem>
-                <MenuItem value="To Do">To Do</MenuItem>
-                <MenuItem value="In Progress">In Progress</MenuItem>
-                <MenuItem value="Done">Done</MenuItem>
-            </Select>
+            {!hideStatusFilter && (
+                <Select
+                    size="small"
+                    value={statusFilter || ""}
+                    displayEmpty
+                    onChange={(e) => onFilterChange(e.target.value)}
+                    IconComponent={KeyboardArrowDown}
+                    renderValue={(selected) => (selected ? selected : "All tasks")}
+                    sx={{
+                        height: 38,
+                        minWidth: 135,
+                        bgcolor: "#FFFFFF",
+                        borderRadius: "8px",
+                        fontSize: "0.85rem",
+                        fontWeight: 500,
+                        "& .MuiOutlinedInput-notchedOutline": { borderColor: "#CBD5E1" },
+                        "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "#1E95C1", borderWidth: "1.5px" }
+                    }}
+                >
+                    <MenuItem value="">All tasks</MenuItem>
+                    <MenuItem value="To Do">To Do</MenuItem>
+                    <MenuItem value="In Progress">In Progress</MenuItem>
+                    <MenuItem value="Done">Done</MenuItem>
+                </Select>
+            )}
 
             <Select
                 size="small"

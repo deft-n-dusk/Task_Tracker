@@ -17,6 +17,12 @@ const toLocalDateTimeInput = (isoString) => {
     return new Date(d.getTime() - offset).toISOString().slice(0, 16);
 };
 
+const getNextDayStr = (dateStr) => {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    const next = new Date(y, m - 1, d + 1);
+    return next.toLocaleDateString("en-CA");
+};
+
 const fieldSx = {
     "& .MuiOutlinedInput-root": {
         borderRadius: "8px",
@@ -28,10 +34,10 @@ const fieldSx = {
     }
 };
 
-const TaskForm = ({ initialData, onSubmit, onCancel, submitting = false }) => {
+const TaskForm = ({ initialData, onSubmit, onCancel, submitting = false, isScheduledMode = false }) => {
     const [formData, setFormData] = useState(initialFormData);
 
-   useEffect(() => {
+    useEffect(() => {
         if (initialData) {
             const isFutureSchedule =
                 initialData.scheduledFor && new Date(initialData.scheduledFor) > new Date();
@@ -48,16 +54,23 @@ const TaskForm = ({ initialData, onSubmit, onCancel, submitting = false }) => {
         }
     }, [initialData]);
 
+    const todayStr = new Date().toLocaleDateString("en-CA");
+    const minDueDate = isScheduledMode && formData.scheduledFor ? getNextDayStr(formData.scheduledFor.slice(0, 10)) : todayStr;
+    const isDueNotAfterSchedule = Boolean(
+        isScheduledMode && formData.scheduledFor && formData.dueDate && formData.dueDate <= formData.scheduledFor.slice(0, 10)
+    );
+
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
 
     const handleSubmit = (e) => {
         e.preventDefault();
+        if (isDueNotAfterSchedule) return;
         onSubmit({
             ...formData,
             dueDate: formData.dueDate ? new Date(`${formData.dueDate}T00:00:00`).toISOString() : null,
-            scheduledFor: formData.scheduledFor ? new Date(formData.scheduledFor).toISOString() : null
+            scheduledFor: isScheduledMode && formData.scheduledFor ? new Date(formData.scheduledFor).toISOString() : null
         });
     };
 
@@ -106,7 +119,7 @@ const TaskForm = ({ initialData, onSubmit, onCancel, submitting = false }) => {
                 />
             </Box>
 
-            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 2, mb: 2.25 }}>
+            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 2, mb: isScheduledMode ? 2.25 : 2.75 }}>
                 <Box>
                     <Typography sx={{ display: "block", fontSize: "0.82rem", fontWeight: 600, color: "#0F172A", mb: 0.75 }}>
                         Priority
@@ -148,32 +161,32 @@ const TaskForm = ({ initialData, onSubmit, onCancel, submitting = false }) => {
                         type="date"
                         value={formData.dueDate}
                         onChange={handleChange}
-                        slotProps={{ htmlInput: { min: new Date().toLocaleDateString("en-CA") } }}
+                        error={isDueNotAfterSchedule}
+                        helperText={isDueNotAfterSchedule ? "Due date must be after scheduled date" : ""}
+                        slotProps={{ htmlInput: { min: minDueDate } }}
                         sx={{ ...fieldSx, "& .MuiOutlinedInput-root": { ...fieldSx["& .MuiOutlinedInput-root"], height: 44 } }}
                     />
                 </Box>
             </Box>
 
-            <Box sx={{ mb: 2.75 }}>
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 0.75 }}>
-                    <Typography component="label" htmlFor="task-schedule-input" sx={{ fontSize: "0.82rem", fontWeight: 600, color: "#0F172A" }}>
-                        Schedule for later
+            {isScheduledMode && (
+                <Box sx={{ mb: 2.75 }}>
+                    <Typography component="label" htmlFor="task-schedule-input" sx={{ display: "block", fontSize: "0.82rem", fontWeight: 600, color: "#0F172A", mb: 0.75 }}>
+                        Schedule for later <Box component="span" sx={{ color: "#DC2626" }}>*</Box>
                     </Typography>
-                    <Typography sx={{ fontSize: "0.68rem", fontWeight: 600, color: "#94A3B8" }}>
-                        OPTIONAL
-                    </Typography>
+                    <TextField
+                        id="task-schedule-input"
+                        fullWidth
+                        required
+                        name="scheduledFor"
+                        type="datetime-local"
+                        value={formData.scheduledFor}
+                        onChange={handleChange}
+                        slotProps={{ htmlInput: { min: toLocalDateTimeInput(new Date().toISOString()) } }}
+                        sx={{ ...fieldSx, "& .MuiOutlinedInput-root": { ...fieldSx["& .MuiOutlinedInput-root"], height: 44 } }}
+                    />
                 </Box>
-                <TextField
-                    id="task-schedule-input"
-                    fullWidth
-                    name="scheduledFor"
-                    type="datetime-local"
-                    value={formData.scheduledFor}
-                    onChange={handleChange}
-                    slotProps={{ htmlInput: { min: toLocalDateTimeInput(new Date().toISOString()) } }}
-                    sx={{ ...fieldSx, "& .MuiOutlinedInput-root": { ...fieldSx["& .MuiOutlinedInput-root"], height: 44 } }}
-                />
-            </Box>
+            )}
 
             <Divider sx={{ borderColor: "#E2E8F0", mb: 2.25 }} />
 
@@ -193,7 +206,7 @@ const TaskForm = ({ initialData, onSubmit, onCancel, submitting = false }) => {
                     type="submit"
                     variant="contained"
                     startIcon={!initialData ? <Add sx={{ fontSize: 18 }} /> : null}
-                    disabled={submitting || !formData.title.trim()}
+                    disabled={submitting || !formData.title.trim() || (isScheduledMode && !formData.scheduledFor) || isDueNotAfterSchedule}
                     sx={{
                         height: 40,
                         px: 2.5,
@@ -203,7 +216,7 @@ const TaskForm = ({ initialData, onSubmit, onCancel, submitting = false }) => {
                         "&.Mui-disabled": { bgcolor: "#93C5FD", color: "#FFFFFF" }
                     }}
                 >
-                    {submitting ? "Saving..." : initialData ? "Save changes" : formData.scheduledFor ? "Schedule task" : "Create task"}
+                    {submitting ? "Saving..." : initialData ? "Save changes" : isScheduledMode ? "Schedule task" : "Create task"}
                 </Button>
             </Box>
         </Box>

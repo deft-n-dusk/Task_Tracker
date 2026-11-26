@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Box, Button, Dialog, Divider, IconButton, Typography } from "@mui/material";
+import { Box, Button, Dialog, Divider, IconButton, Pagination, Typography } from "@mui/material";
 import { Add, Close } from "@mui/icons-material";
 import { toast } from "react-toastify";
 
 import Navbar from "../components/Navbar";
 import TaskForm from "../components/TaskForm";
 import TaskList from "../components/TaskList";
+import TaskFilters from "../components/TaskFilters";
 import ConfirmDialog from "../components/ConfirmDialog";
 import { ErrorState, LoadingState } from "../components/States";
 import { useTasks } from "../hooks/useTasks";
@@ -13,6 +14,13 @@ import { useTasks } from "../hooks/useTasks";
 const ScheduledTasks = () => {
     const {
         tasks,
+        pagination,
+        page,
+        setPage,
+        searchQuery,
+        setSearchQuery,
+        sortBy,
+        setSortBy,
         loading,
         error,
         fetchTasks,
@@ -120,23 +128,42 @@ const ScheduledTasks = () => {
                     </Button>
                 </Box>
 
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
-                    <Typography sx={{ fontSize: "1.05rem", fontWeight: 600, color: "#0F172A" }}>
-                        Upcoming
-                    </Typography>
-                    <Box
-                        sx={{
-                            px: 1.1,
-                            py: 0.15,
-                            borderRadius: "999px",
-                            bgcolor: "#E0F2FE",
-                            color: "#1C5296",
-                            fontSize: "0.75rem",
-                            fontWeight: 700
-                        }}
-                    >
-                        {tasks.length}
+                <Box
+                    sx={{
+                        display: "flex",
+                        flexDirection: { xs: "column", md: "row" },
+                        justifyContent: "space-between",
+                        alignItems: { xs: "flex-start", md: "center" },
+                        gap: 2,
+                        mb: 2
+                    }}
+                >
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                        <Typography sx={{ fontSize: "1.05rem", fontWeight: 600, color: "#0F172A" }}>
+                            Upcoming
+                        </Typography>
+                        <Box
+                            sx={{
+                                px: 1.1,
+                                py: 0.15,
+                                borderRadius: "999px",
+                                bgcolor: "#E0F2FE",
+                                color: "#1C5296",
+                                fontSize: "0.75rem",
+                                fontWeight: 700
+                            }}
+                        >
+                            {pagination.totalTasks}
+                        </Box>
                     </Box>
+
+                    <TaskFilters
+                        searchQuery={searchQuery}
+                        onSearchChange={setSearchQuery}
+                        sortBy={sortBy}
+                        onSortChange={setSortBy}
+                        hideStatusFilter
+                    />
                 </Box>
 
                 <Divider sx={{ borderColor: "#E2E8F0", mb: 2.5 }} />
@@ -146,16 +173,41 @@ const ScheduledTasks = () => {
                 ) : error ? (
                     <ErrorState message={error} onRetry={fetchTasks} />
                 ) : (
-                    <TaskList
-                        tasks={tasks}
-                        onEdit={setEditingTask}
-                        onDelete={setDeletingTask}
-                        onCreateClick={() => setFormOpen(true)}
-                        isScheduledView
-                        emptyTitle="No scheduled tasks"
-                        emptyMessage="Tasks scheduled for a future time will appear here until they are ready."
-                        emptyActionLabel="Schedule your first task"
-                    />
+                    <>
+                        <TaskList
+                            tasks={tasks}
+                            onEdit={setEditingTask}
+                            onDelete={setDeletingTask}
+                            onCreateClick={() => setFormOpen(true)}
+                            hasActiveFilter={Boolean(searchQuery.trim())}
+                            isScheduledView
+                            emptyTitle={searchQuery.trim() ? "No matching scheduled tasks" : "No scheduled tasks"}
+                            emptyMessage={
+                                searchQuery.trim()
+                                    ? "Try clearing your search query."
+                                    : "Tasks scheduled for a future time will appear here until they are ready."
+                            }
+                            emptyActionLabel="Schedule your first task"
+                        />
+
+                        {pagination.totalPages > 1 && (
+                            <Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
+                                <Pagination
+                                    count={pagination.totalPages}
+                                    page={page}
+                                    onChange={(_, value) => setPage(value)}
+                                    shape="rounded"
+                                    sx={{
+                                        "& .MuiPaginationItem-root.Mui-selected": {
+                                            bgcolor: "#1C5296",
+                                            color: "#FFFFFF",
+                                            "&:hover": { bgcolor: "#153E73" }
+                                        }
+                                    }}
+                                />
+                            </Box>
+                        )}
+                    </>
                 )}
             </Box>
 
@@ -206,6 +258,7 @@ const ScheduledTasks = () => {
                 <TaskForm
                     key={editingTask?._id || "new-scheduled-task"}
                     initialData={editingTask}
+                    isScheduledMode
                     onSubmit={editingTask ? handleUpdate : handleCreate}
                     onCancel={() => {
                         setFormOpen(false);

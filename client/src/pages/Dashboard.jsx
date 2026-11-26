@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Box, Button, Dialog, Divider, IconButton, Typography } from "@mui/material";
+import { useState } from "react";
+import { Box, Button, Dialog, Divider, IconButton, Pagination, Typography } from "@mui/material";
 import { Add, Close } from "@mui/icons-material";
 import { toast } from "react-toastify";
 
@@ -11,13 +11,19 @@ import ConfirmDialog from "../components/ConfirmDialog";
 import { ErrorState, LoadingState } from "../components/States";
 import { useTasks } from "../hooks/useTasks";
 
-const priorityRank = { High: 3, Medium: 2, Low: 1 };
-
 const Dashboard = () => {
     const {
         tasks,
+        stats,
+        pagination,
+        page,
+        setPage,
         statusFilter,
         setStatusFilter,
+        searchQuery,
+        setSearchQuery,
+        sortBy,
+        setSortBy,
         loading,
         error,
         fetchTasks,
@@ -26,42 +32,10 @@ const Dashboard = () => {
         removeTask
     } = useTasks();
 
-    const [searchQuery, setSearchQuery] = useState("");
-    const [sortBy, setSortBy] = useState("newest");
     const [formOpen, setFormOpen] = useState(false);
     const [editingTask, setEditingTask] = useState(null);
     const [deletingTask, setDeletingTask] = useState(null);
     const [submitting, setSubmitting] = useState(false);
-
-    const stats = useMemo(() => {
-        const total = tasks.length;
-        const inProgress = tasks.filter((t) => t.status === "In Progress").length;
-        const done = tasks.filter((t) => t.status === "Done").length;
-        return { total, inProgress, done };
-    }, [tasks]);
-
-    const visibleTasks = useMemo(() => {
-        const q = searchQuery.trim().toLowerCase();
-        const filtered = q
-            ? tasks.filter(
-                  (t) =>
-                      t.title?.toLowerCase().includes(q) ||
-                      t.description?.toLowerCase().includes(q)
-              )
-            : tasks;
-
-        return [...filtered].sort((a, b) => {
-            if (sortBy === "priority-high") {
-                return (priorityRank[b.priority] || 0) - (priorityRank[a.priority] || 0);
-            }
-            if (sortBy === "priority-low") {
-                return (priorityRank[a.priority] || 0) - (priorityRank[b.priority] || 0);
-            }
-            const timeA = new Date(a.createdAt || 0).getTime();
-            const timeB = new Date(b.createdAt || 0).getTime();
-            return sortBy === "newest" ? timeB - timeA : timeA - timeB;
-        });
-    }, [tasks, searchQuery, sortBy]);
 
     const handleCreate = async (formData) => {
         try {
@@ -203,7 +177,7 @@ const Dashboard = () => {
                                 fontWeight: 700
                             }}
                         >
-                            {visibleTasks.length}
+                            {pagination.totalTasks}
                         </Box>
                     </Box>
 
@@ -224,14 +198,34 @@ const Dashboard = () => {
                 ) : error ? (
                     <ErrorState message={error} onRetry={fetchTasks} />
                 ) : (
-                    <TaskList
-                        tasks={visibleTasks}
-                        onStatusChange={handleStatusChange}
-                        onEdit={setEditingTask}
-                        onDelete={setDeletingTask}
-                        onCreateClick={() => setFormOpen(true)}
-                        hasActiveFilter={Boolean(statusFilter || searchQuery.trim())}
-                    />
+                    <>
+                        <TaskList
+                            tasks={tasks}
+                            onStatusChange={handleStatusChange}
+                            onEdit={setEditingTask}
+                            onDelete={setDeletingTask}
+                            onCreateClick={() => setFormOpen(true)}
+                            hasActiveFilter={Boolean(statusFilter || searchQuery.trim())}
+                        />
+
+                        {pagination.totalPages > 1 && (
+                            <Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
+                                <Pagination
+                                    count={pagination.totalPages}
+                                    page={page}
+                                    onChange={(_, value) => setPage(value)}
+                                    shape="rounded"
+                                    sx={{
+                                        "& .MuiPaginationItem-root.Mui-selected": {
+                                            bgcolor: "#1C5296",
+                                            color: "#FFFFFF",
+                                            "&:hover": { bgcolor: "#153E73" }
+                                        }
+                                    }}
+                                />
+                            </Box>
+                        )}
+                    </>
                 )}
             </Box>
 

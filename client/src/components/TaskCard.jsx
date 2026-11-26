@@ -13,6 +13,10 @@ const TaskCard = ({ task, onStatusChange, onEdit, onDelete, isScheduledView = fa
     const isDone = task.status === "Done";
     const priorityStyle = priorityStyles[task.priority] || priorityStyles.Medium;
 
+    const createdAtFormatted = task.createdAt
+        ? new Date(task.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+        : null;
+
     const dueDateFormatted = task.dueDate
         ? new Date(task.dueDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
         : null;
@@ -142,6 +146,13 @@ const TaskCard = ({ task, onStatusChange, onEdit, onDelete, isScheduledView = fa
                                         </MenuItem>
                                     ))}
                                 </Select>
+                            )}
+
+                            {createdAtFormatted && (
+                                <Box sx={{ display: "inline-flex", alignItems: "center", gap: 0.6, fontSize: "0.78rem", color: "#64748B" }}>
+                                    <AccessTimeOutlined sx={{ fontSize: 13 }} />
+                                    <span>Created {createdAtFormatted}</span>
+                                </Box>
                             )}
 
                             {dueDateFormatted && (

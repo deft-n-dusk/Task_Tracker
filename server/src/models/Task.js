@@ -5,7 +5,7 @@ const taskSchema = new mongoose.Schema({
         type: String,
         required: true,
         maxlength: 100,
-        minlength: 1,
+        minlength: 10,
         trim: true
     },
     description: {

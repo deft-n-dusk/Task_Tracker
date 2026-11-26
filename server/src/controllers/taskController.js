@@ -1,4 +1,6 @@
+import mongoose from "mongoose";
 import Task from "../models/Task.js";
+import { getPaginatedTasks } from "../utils/taskService.js";
 
 const normalizeDates = (data) => ({
     ...data,
@@ -27,35 +29,15 @@ export const createTask = async (req, res, next) => {
 
 export const getTasks = async (req, res, next) => {
     try {
-        const now = new Date();
-        const isScheduled = req.query.scheduled === "true";
-
-        if (!isScheduled) {
-            await Task.updateMany(
-                { user: req.user._id, scheduledFor: { $ne: null, $lte: now } },
-                { $set: { scheduledFor: null } }
-            );
-        }
-
-        const filter = {
-            user: req.user._id,
-            ...(isScheduled
-                ? { scheduledFor: { $gt: now } }
-                : { scheduledFor: null })
-        };
-
-        if (req.query.status) {
-            filter.status = req.query.status;
-        }
-
-        const tasks = await Task.find(filter).sort(
-            isScheduled ? { scheduledFor: 1 } : { createdAt: -1 }
-        );
+        const result = await getPaginatedTasks({
+            userId: req.user._id,
+            query: req.query
+        });
 
         res.status(200).json({
             success: true,
-            count: tasks.length,
-            tasks
+            count: result.tasks.length,
+            ...result
         });
     } catch (error) {
         next(error);
@@ -64,6 +46,13 @@ export const getTasks = async (req, res, next) => {
 
 export const updateTask = async (req, res, next) => {
     try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid task ID"
+            });
+        }
+
         const updateData = normalizeDates(req.body);
 
         const task = await Task.findOneAndUpdate(
@@ -91,6 +80,13 @@ export const updateTask = async (req, res, next) => {
 
 export const deleteTask = async (req, res, next) => {
     try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid task ID"
+            });
+        }
+
         const task = await Task.findOneAndDelete({
             _id: req.params.id,
             user: req.user._id

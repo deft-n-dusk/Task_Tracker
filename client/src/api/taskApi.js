@@ -1,11 +1,19 @@
 import api from "./axios";
 
-export const getTasks = async ({ status = "", scheduled = false } = {}) => {
-    const params = {};
+export const getTasks = async ({
+    status = "",
+    search = "",
+    sortBy = "newest",
+    page = 1,
+    limit = 5,
+    scheduled = false
+} = {}) => {
+    const params = { page, limit, sortBy };
     if (status) params.status = status;
+    if (search.trim()) params.search = search.trim();
     if (scheduled) params.scheduled = "true";
     const { data } = await api.get("/tasks", { params });
-    return data.tasks;
+    return data;
 };
 
 export const createTask = async (taskData) => {
