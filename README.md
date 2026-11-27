@@ -4,7 +4,7 @@ A full-stack MERN task management application with authentication, rate limiting
 
 ## Live Links
 
-- **Frontend (Vercel):** https://task-tracker-beta-eight-98.vercel.app
+- **Frontend (Vercel):** https://task-trackerr-web.vercel.app
 - **Backend API (Render):** https://task-tracker-api-98ie.onrender.com
 
 ### Demo Account (Live App)
@@ -30,11 +30,11 @@ A full-stack MERN task management application with authentication, rate limiting
 Task_Tracker/
 ├── client/                  # React + Vite frontend
 │   ├── src/
-│   │   ├── api/             # Axios instance with credentials
-│   │   ├── components/      # Task cards, modals, layout, empty/error states
+│   │   ├── api/             # Axios client, authApi, and taskApi modules
+│   │   ├── components/      # Task cards, modals, filters, navbar, and state views
 │   │   ├── context/         # AuthContext for session persistence
-│   │   ├── hooks/           # Custom hooks (useTasks, useDebounce)
-│   │   └── pages/           # Login, Register, Dashboard, ScheduledTasks
+│   │   ├── hooks/           # Custom useTasks state and API hook
+│   │   └── pages/           # AuthPage, Dashboard, ScheduledTasks, NotFound
 │   ├── .env.example
 │   └── vercel.json          # SPA client-side routing rewrite
 ├── server/                  # Express + MongoDB backend
@@ -44,7 +44,8 @@ Task_Tracker/
 │   │   ├── middlewares/     # JWT auth guard, Zod validator, rate limiter, error handler
 │   │   ├── models/          # User and Task Mongoose schemas
 │   │   ├── routes/          # Express API routes
-│   │   └── utils/           # Pagination, sorting aggregation, and regex helpers
+│   │   ├── utils/           # Pagination, priority aggregation, and regex helpers
+│   │   └── validators/      # Zod request validation schemas
 │   ├── tests/               # Jest + Supertest API integration tests
 │   └── .env.example
 └── README.md

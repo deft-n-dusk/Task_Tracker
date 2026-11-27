@@ -168,7 +168,7 @@ const TaskForm = ({ initialData, onSubmit, onCancel, submitting = false, isSched
                         onChange={handleChange}
                         error={isDueNotAfterSchedule}
                         helperText={isDueNotAfterSchedule ? "Due date must be after scheduled date" : ""}
-                        slotProps={{ htmlInput: { min: minDueDate } }}
+                        slotProps={{ htmlInput: { min: minDueDate, max: "9999-12-31" } }}
                         sx={{ ...fieldSx, "& .MuiOutlinedInput-root": { ...fieldSx["& .MuiOutlinedInput-root"], height: 44 } }}
                     />
                 </Box>
@@ -187,7 +187,7 @@ const TaskForm = ({ initialData, onSubmit, onCancel, submitting = false, isSched
                         type="datetime-local"
                         value={formData.scheduledFor}
                         onChange={handleChange}
-                        slotProps={{ htmlInput: { min: toLocalDateTimeInput(new Date().toISOString()) } }}
+                        slotProps={{ htmlInput: { min: toLocalDateTimeInput(new Date().toISOString()), max: "9999-12-31T23:59" } }}
                         sx={{ ...fieldSx, "& .MuiOutlinedInput-root": { ...fieldSx["& .MuiOutlinedInput-root"], height: 44 } }}
                     />
                 </Box>
